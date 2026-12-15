@@ -6,7 +6,7 @@ MEDE · U12 · Liță Ana-Maria-Larisa
 
 Deschide prin dublu clic **`explorator/index.html`** în Chrome, Edge sau Firefox. Aplicația este deja pregătită și funcționează local, fără server, instalare Python sau internet. Păstrează toate fișierele din folderul `explorator` împreună.
 
-## Ce poți explora
+## Ce se poate explora
 
 - Filtre cerute: **perioadă, stație (obiect), sursă și grup**.
 - Filtre suplimentare: metoda PCA/UMAP, anotimp, intervalul zilei și observații neobișnuite.
