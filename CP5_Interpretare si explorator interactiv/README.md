@@ -15,7 +15,6 @@ Deschide prin dublu clic **`explorator/index.html`** în Chrome, Edge sau Firefo
 - Componentele PCA, coeficienții și corelațiile cu variabilele originale.
 - Tabelul observațiilor, export CSV al selecției și salvare PNG a graficelor.
 
-Filtrele modifică selecția afișată; **nu refac modelele**. Numerele grupurilor nu au identitate comună între surse sau metode. Modelul PCA prezentat este cel al întregii cohorte, chiar dacă tabelul observațiilor este filtrat.
 
 ## Date și continuitatea CP4
 
