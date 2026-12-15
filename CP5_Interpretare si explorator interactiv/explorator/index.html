@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ro">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Explorator MEDE CP5: PM2.5, condiții meteorologice și grupări PCA–UMAP pentru patru stații din București."><title>PM2.5 București · Explorator CP5</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Filtrele exploratorului">
+  <a class="brand" href="#" aria-label="Revenire la început"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#007d79"/><path d="M10 24L16 11L26 19L10 24" stroke="white" stroke-width="1.5" fill="none"/><circle cx="10" cy="24" r="3" fill="white"/><circle cx="16" cy="11" r="3" fill="white"/><circle cx="26" cy="19" r="3" fill="white"/></svg><span>MEDE<span class="brand-sub">EXPLORATOR · CP5</span></span></a>
+  <div class="sidebar-heading"><h2>Explorează datele</h2><button id="reset" type="button" class="text-button">Resetează</button></div>
+  <p class="hint">Filtrele se aplică tuturor graficelor și tabelului.</p>
+  <form id="filters">
+    <fieldset><legend>Perioadă</legend><label for="start">De la</label><input type="date" id="start" required><label for="end">Până la</label><input type="date" id="end" required><p class="error" id="date-error" role="alert" hidden></p></fieldset>
+    <label for="station">Stație <span class="optional">obiectul analizat</span></label><select id="station"><option value="all">Toate stațiile</option></select>
+    <label for="source">Sursa folosită la grupare</label><select id="source"><option value="Combinate">RNMCA + Open-Meteo</option><option value="RNMCA">RNMCA · PM2.5</option><option value="OpenMeteo">Open-Meteo · temperatură și vânt</option></select>
+    <label for="method">Reprezentare</label><select id="method"><option value="UMAP">UMAP</option><option value="PCA">PCA</option></select>
+    <label for="group">Grup</label><select id="group"><option value="all">Toate grupurile</option></select>
+    <div class="filter-divider"></div>
+    <label for="season">Anotimp</label><select id="season"><option value="all">Toate anotimpurile</option></select>
+    <label for="period">Intervalul zilei</label><select id="period"><option value="all">Toate intervalele</option></select>
+    <label class="check"><input type="checkbox" id="anomalyOnly"><span>Doar observații neobișnuite</span></label>
+  </form>
+  <div class="sidebar-note"><strong>Date istorice, nu în timp real.</strong><p>Un punct = o stație × o zi × un interval de 6 ore.</p></div>
+  <a id="repo" class="repo-link" href="https://github.com/LitaAna/Proiect_MEDE" target="_blank" rel="noopener noreferrer">Repository și metodologie</a>
+</aside>
+<main>
+  <header class="page-header"><div><div class="eyebrow">BUCUREȘTI · 4 STAȚII DE MONITORIZARE</div><h1>Tipare de poluare cu PM2.5</h1><p>Relația dintre particule fine, temperatură și vânt.</p></div><div class="period-badge" id="coverage">Se încarcă datele…</div></header>
+  <div id="fatal" class="fatal" role="alert" hidden></div>
+  <section class="metrics" aria-label="Rezumatul selecției" aria-live="polite">
+    <article><span>Observații selectate</span><strong id="metric-n">—</strong><small id="metric-days">—</small></article>
+    <article><span>PM2.5 · medie</span><strong id="metric-mean">—</strong><small>µg/m³ · observații de 6 ore</small></article>
+    <article><span>PM2.5 · mediană</span><strong id="metric-median">—</strong><small>µg/m³ · observații de 6 ore</small></article>
+    <article><span>Observații neobișnuite</span><strong id="metric-anomalies">—</strong><small>Semnalate în modelul selectat</small></article>
+  </section>
+  <div class="selection-bar"><span id="selection-summary">Pregătirea selecției…</span><button type="button" id="download-csv" class="secondary-button">Descarcă selecția CSV</button></div>
+  <nav class="tabs" aria-label="Secțiunile analizei"><button type="button" data-tab="groups" class="active" aria-selected="true">Grupări și contexte</button><button type="button" data-tab="time" aria-selected="false">Stații și perioade</button><button type="button" data-tab="data" aria-selected="false">Date și interpretare PCA</button></nav>
+  <section id="tab-groups" class="tab-panel">
+    <div class="chart-grid">
+      <article class="panel"><div class="panel-header"><div><h2 id="embedding-title">Grupările UMAP</h2><p id="embedding-subtitle">Model pe toate observațiile complete.</p></div><button type="button" class="icon-button" data-export="embedding" aria-label="Descarcă graficul grupărilor PNG">PNG</button></div><div class="canvas-wrap"><canvas id="embedding" role="img" aria-label="Reprezentarea redusă a observațiilor, colorată după grup"></canvas></div><div class="legend" id="embedding-legend"></div></article>
+      <article class="panel"><div class="panel-header"><div><h2>Ce înseamnă grupurile în date</h2><p>Temperatură și PM2.5, în unitățile originale.</p></div><button type="button" class="icon-button" data-export="physical" aria-label="Descarcă graficul temperatură și PM2.5 PNG">PNG</button></div><div class="canvas-wrap"><canvas id="physical" role="img" aria-label="Temperatură și PM2.5 pentru observațiile selectate"></canvas></div><p class="chart-note">Aceleași puncte și aceleași grupuri ca în reprezentarea din stânga. Marcajele × indică observații neobișnuite.</p></article>
+    </div>
+    <article class="panel profile-panel"><div class="panel-header"><div><h2>Profilurile grupurilor din selecție</h2><p>Medii descriptive; valorile se actualizează la filtrare.</p></div><span class="small-badge" id="model-badge">Model fix · seed 42</span></div><div class="profile-grid" id="group-profiles"></div></article>
+    <div class="interpretation" id="interpretation" aria-live="polite"></div>
+  </section>
+  <section id="tab-time" class="tab-panel" hidden>
+    <article class="panel"><div class="panel-header"><div><h2>Evoluția PM2.5 în perioada selectată</h2><p>Media observațiilor disponibile în fiecare zi, pentru selecția curentă.</p></div><button type="button" class="icon-button" data-export="trend" aria-label="Descarcă evoluția PM2.5 PNG">PNG</button></div><div class="canvas-wrap trend-wrap"><canvas id="trend" role="img" aria-label="Evoluția mediei PM2.5 pe zile"></canvas></div></article>
+    <div class="chart-grid three"><article class="panel"><div class="panel-header"><div><h2>Compară stațiile</h2><p>PM2.5 mediu · µg/m³</p></div></div><div class="canvas-wrap bar-wrap"><canvas id="station-chart" role="img" aria-label="Media PM2.5 pe stație"></canvas></div></article><article class="panel"><div class="panel-header"><div><h2>Compară anotimpurile</h2><p>PM2.5 mediu · µg/m³</p></div></div><div class="canvas-wrap bar-wrap"><canvas id="season-chart" role="img" aria-label="Media PM2.5 pe anotimp"></canvas></div></article><article class="panel"><div class="panel-header"><div><h2>Compară intervalele zilei</h2><p>PM2.5 mediu · µg/m³</p></div></div><div class="canvas-wrap bar-wrap"><canvas id="period-chart" role="img" aria-label="Media PM2.5 pe intervalul zilei"></canvas></div></article></div>
+    <p class="page-note">Acoperirea și numărul observațiilor diferă între categorii. Aceste medii descriu selecția; nu sunt medii zilnice validate pentru comparații cu limite legale.</p>
+  </section>
+  <section id="tab-data" class="tab-panel" hidden>
+    <article class="panel"><div class="panel-header"><div><h2>Interpretarea componentelor PCA</h2><p id="pca-subtitle">Modelul PCA al sursei selectate, calculat pe toate observațiile.</p></div></div><div id="pca-details"></div><p class="chart-note">Coeficienții se aplică variabilelor standardizate. Semnul unei axe PCA este arbitrar. Axele UMAP nu reprezintă direct PM2.5, temperatura sau vântul.</p></article>
+    <article class="panel data-panel"><div class="panel-header"><div><h2>Observațiile selectate</h2><p>Unitatea originală: stație × zi × 6 ore.</p></div></div><div class="table-scroll"><table><thead><tr><th>Data</th><th>Stație</th><th>Interval</th><th>PM2.5<br><small>µg/m³</small></th><th>Temperatură<br><small>°C</small></th><th>Vânt<br><small>km/h</small></th><th>Grup</th><th>Neobișnuită</th></tr></thead><tbody id="data-rows"></tbody></table></div><div class="pagination"><span id="page-info">—</span><div><button type="button" id="prev-page" class="secondary-button">Înapoi</button><button type="button" id="next-page" class="secondary-button">Înainte</button></div></div></article>
+  </section>
+  <details class="methodology"><summary>Metodă și limite de interpretare</summary><div><p><strong>Surse:</strong> RNMCA — PM2.5; Open-Meteo — temperatură și vânt. Sunt păstrate numai observațiile complete din matricea CP2, fără imputare.</p><p><strong>Model:</strong> standardizare → PCA sau UMAP → K-means, k ales dintre 2–6 prin silhouette. Seed 42, aceleași setări ca la CP4. Filtrarea restrânge afișarea; nu reface modelele și nu schimbă identitatea grupurilor. Grupurile G1/G2/G3 nu au identitate comună între surse sau metode.</p><p><strong>Anomalii:</strong> Isolation Forest, scor peste percentila 99 în modelul complet. Sunt observații de verificat, nu erori confirmate, categorii de risc sau depășiri legale.</p><p><strong>Limite:</strong> grupările sunt exploratorii. UMAP poate modifica geometria; pentru unele date meteorologice, inițializarea spectrală folosește fallback aleatoriu. Nu demonstrăm cauzalitate sau existența unor regimuri naturale exclusive datelor combinate. Anotimpurile au acoperire inegală, iar observațiile sunt dependente în timp și între stații.</p></div></details>
+  <footer>MEDE · CP5 · U12 · Liță Ana-Maria-Larisa<span>Aplicație locală · date istorice · <span id="footer-period"></span></span></footer>
+</main>
+</div>
+<div id="tooltip" class="tooltip" role="status" hidden></div>
+<noscript>Activează JavaScript pentru a folosi filtrele și graficele exploratorului.</noscript>
+<script src="date_explorator.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body></html>
