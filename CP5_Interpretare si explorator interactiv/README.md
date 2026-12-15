@@ -35,16 +35,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Deschide **`CP5_interpretare.ipynb`** în Jupyter sau într-un editor cu suport pentru notebook-uri. Selectează kernelul mediului `.venv`, repornește kernelul și execută toate celulele în ordine. Notebook-ul citește matricea, reface PCA/UMAP și clusteringul și generează datele aplicației și rezultatele interpretării. Prima rulare poate dura câteva minute.
+Se deschide **`CP5_interpretare.ipynb`** în Jupyter sau într-un editor cu suport pentru notebook-uri. Se selectează kernelul mediului `.venv`, repornește kernelul și execută toate celulele în ordine. Notebook-ul citește matricea, reface PCA/UMAP și clusteringul și generează datele aplicației și rezultatele interpretării. Prima rulare poate dura câteva minute.
 
 Alternativ, pentru regenerarea acelorași date fără interfață notebook:
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 CP5_pregatire.py
 ```
-
-Nu este necesar niciun fișier din folderul CP4, acces la alt folder de pe Desktop sau descărcarea unor date externe. Scriptul folosește numai matricea inclusă în `date/`. La regenerare, fișierele de rezultate cu aceleași nume sunt înlocuite. Coordonatele afișate sunt rotunjite la șase zecimale; valorile măsurate sunt păstrate în datele aplicației.
-
 ## Fișiere
 
 - `explorator/`: aplicația completă (`index.html`, `styles.css`, `core.js`, `app.js`, `date_explorator.js`).
